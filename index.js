@@ -1,8 +1,7 @@
-const core = require('@actions/core');
-const ncu = require('npm-check-updates');
+import * as core from '@actions/core';
+import * as ncu from 'npm-check-updates';
 
-try {
-    let ncuOptions = core.getInput('ncu-options');
+async function main() {
     const defaultOptions = {
         upgrade: true,
         jsonUpgraded: true,
@@ -13,31 +12,26 @@ try {
         // the outputs below are never set and every downstream `if:` silently sees ''.
         packageFile: 'package.json'
     };
-    ncuOptions = ncuOptions ? { ...defaultOptions, ...ncuOptions } : defaultOptions;
+    const input = core.getInput('ncu-options');
+    const ncuOptions = input ? { ...defaultOptions, ...JSON.parse(input) } : defaultOptions;
     console.log(`ncu-options`, ncuOptions);
 
-    ncu.run(ncuOptions)
-        .then((upgrades) => {
-            try {
-                const result = upgrades ? (Object.keys(upgrades).length > 0) :  false;
-                if (result) {
-                    core.setOutput('upgraded', 1);
-                    core.setOutput('upgrades', upgrades);
-                    core.info('Upgraded.');
-                }
-                else {
-                    core.info('No upgrades.');
-                    core.setOutput('upgraded', 0);
-                    core.setOutput('upgrades', '');
-                }
-                core.info(`upgraded: ${result ? 1 : 0}`);
-            }
-            catch (err) {
-                core.error(err);
-                core.setFailed(`Action failed with error ${err}`);
-            }
-        });
+    const upgrades = await ncu.run(ncuOptions);
+    const result = upgrades ? (Object.keys(upgrades).length > 0) : false;
+    if (result) {
+        core.setOutput('upgraded', 1);
+        core.setOutput('upgrades', upgrades);
+        core.info('Upgraded.');
+    }
+    else {
+        core.info('No upgrades.');
+        core.setOutput('upgraded', 0);
+        core.setOutput('upgrades', '');
+    }
+    core.info(`upgraded: ${result ? 1 : 0}`);
 }
-catch (err) {
+
+main().catch((err) => {
+    core.error(err);
     core.setFailed(`Action failed with error ${err}`);
-}
+});

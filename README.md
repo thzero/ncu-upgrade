@@ -8,6 +8,10 @@
 
 This GitHub action will run the command `ncu` ([tjunnone/npm-check-updates](https://github.com/tjunnone/npm-check-updates)) and will return a value if any dependency need to be updated.
 
+### Inputs
+
+* ncu-options (JSON string, optional) - npm-check-updates [run options](https://github.com/raineorshine/npm-check-updates#options) merged over the defaults (`upgrade`, `jsonUpgraded`, `packageManager: npm`, `packageFile: package.json`), for example `'{"target":"minor"}'`
+
 ### Outputs
 
 * upgraded (`'1'` or `'0'` as string) - Whether dependencies were upgraded
@@ -31,6 +35,3 @@ jobs:
 
 ```
 
-### NCC Issue
-
-There is an issue with NCC and the `@npmcli/run-script` package due to `node-gyp`. As such, currently, the `@npmcli/run-script` must be pulled into the [dist](/dist/) folder directly.

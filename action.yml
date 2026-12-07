@@ -1,5 +1,9 @@
 name: 'ncu-upgrade'
 description: 'Use NCU to perform upgrades.'
+inputs:
+  ncu-options:
+    description: 'JSON object of npm-check-updates run options, merged over the defaults'
+    required: false
 outputs:
   success:
     description: 'Did it succeed?'
